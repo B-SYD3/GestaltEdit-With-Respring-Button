@@ -47,7 +47,3 @@ jobs:
         with:
           name: GestaltEdit-Respring-IPA
           path: GestaltEdit-Respring.ipa
-
-        with:
-          name: GestaltEdit-Respring-IPA
-          path: GestaltEdit-Respring.ipa
