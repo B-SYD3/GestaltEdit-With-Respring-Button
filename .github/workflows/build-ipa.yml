@@ -10,6 +10,19 @@ jobs:
       - name: Checkout repository
         uses: actions/checkout@v4
 
+      - name: Strip watch target dependency for iPhone-only build
+        run: |
+          python3 - <<'EOF'
+          import re
+          path = "GestaltEdit.xcodeproj/project.pbxproj"
+          with open(path, "r", encoding="utf-8") as f:
+              text = f.read()
+          text = re.sub(r'\s*[A-F0-9]{24} /\* PBXTargetDependency \*/,', '', text)
+          text = re.sub(r'\s*[A-F0-9]{24} /\* GestaltWatch\.app in Embed Watch Content \*/,', '', text)
+          with open(path, "w", encoding="utf-8") as f:
+              f.write(text)
+          EOF
+
       - name: Build app without code signing
         run: |
           xcodebuild \
@@ -22,13 +35,19 @@ jobs:
             CODE_SIGN_IDENTITY="" \
             build
 
-      - name: Package IPA
+      - name: Package IPA (without Watch)
         run: |
+          rm -rf build/Release-iphoneos/GestaltEdit.app/Watch
           mkdir -p Payload
           cp -r build/Release-iphoneos/GestaltEdit.app Payload/
           zip -r GestaltEdit-Respring.ipa Payload
 
       - name: Upload IPA artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: GestaltEdit-Respring-IPA
+          path: GestaltEdit-Respring.ipa
+
         uses: actions/upload-artifact@v4
         with:
           name: GestaltEdit-Respring-IPA
