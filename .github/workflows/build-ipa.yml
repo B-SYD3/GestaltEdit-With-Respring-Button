@@ -19,6 +19,8 @@ jobs:
               text = f.read()
           text = re.sub(r'\s*[A-F0-9]{24} /\* PBXTargetDependency \*/,', '', text)
           text = re.sub(r'\s*[A-F0-9]{24} /\* GestaltWatch\.app in Embed Watch Content \*/,', '', text)
+          text = re.sub(r'^.*SocialIcons\.xcassets.*\n', '', text, flags=re.MULTILINE)
+          text = re.sub(r'^.*icon\.icon.*\n', '', text, flags=re.MULTILINE)
           with open(path, "w", encoding="utf-8") as f:
               f.write(text)
           EOF
@@ -34,6 +36,7 @@ jobs:
             CODE_SIGNING_ALLOWED=NO \
             CODE_SIGNING_REQUIRED=NO \
             CODE_SIGN_IDENTITY="" \
+            ASSETCATALOG_COMPILER_APPICON_NAME="" \
             build
 
       - name: Package IPA (without Watch)
